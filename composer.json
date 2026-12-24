@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-behavior-ds",
   "description": "The interface of symfony-behavior: a tree of decision drawn on a stage and edited there, what a reading of it went through shown on it",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "type": "library",
   "license": "MIT",
   "autoload": {
@@ -26,7 +26,7 @@
     "wexample/symfony-loader": ">=39.0.0",
     "wexample/symfony-design-system": ">=63.0.0",
     "wexample/symfony-stage": ">=2.0.0",
-    "wexample/symfony-behavior": ">=1.0.1"
+    "wexample/symfony-behavior": ">=2.0.0"
   },
   "extra": {
     "install": {
