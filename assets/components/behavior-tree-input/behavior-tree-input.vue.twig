@@ -1,0 +1,143 @@
+{%- extends '@WexampleSymfonyDesignSystemBundle/components/_abstract/vue/vue.vue.twig' -%}
+
+{%- block vue_require -%}
+    {{- vue_require(render_pass, '@WexampleSymfonyStageBundle/components/stage') -}}
+    {{- vue_require(render_pass, '@WexampleSymfonyStageBundle/components/stage-links') -}}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/button') -}}
+    {{- vue_require(render_pass, '@WexampleSymfonyDesignSystemBundle/components/form/dynamic-field') -}}
+{%- endblock -%}
+
+{%- block vue_config -%}
+    {{ parent() }}
+    {{ trans_js(render_pass, 'WexampleSymfonyBehaviorDsBundle.components.behavior-tree-input.behavior-tree-input::*') }}
+{%- endblock -%}
+
+{%- block vue_body -%}
+    <div class="behavior-tree-input form--field" :class="{ 'has-error': errors.length }">
+        <span v-if="label" class="form--label">[[ label ]]</span>
+        <p v-if="failed" class="fallback">[[ t('failed') ]]</p>
+        {#- Drawn once its catalog is read: each node by its type's name, laid at its size. -#}
+        <p v-else-if="!described" class="text-secondary">[[ t('loading') ]]</p>
+        <div v-else class="behavior-tree-input--work">
+            {#- The tree on the stage: a node a card — its conditions on top,
+                what it is, how it reads —, each joined to its children. -#}
+            <div class="behavior-tree-input--board">
+                <stage
+                        v-if="tree"
+                        readonly
+                        bounded
+                        zoomable
+                        auto-fit
+                        :zoom-min="0.5"
+                        :zoom-max="1"
+                        :grid="0"
+                        :label="label || t('label')"
+                        :elements="elements"
+                        :layout="layout"
+                        :highlighted="highlighted"
+                        @update:selection="(ids) => selection = ids"
+                >
+                    <template #layers>
+                        <stage-links :links="links"></stage-links>
+                    </template>
+                    <template #element="{ element, selected: picked }">
+                        <div class="behavior-tree-input--node block block--card"
+                             :class="['behavior-tree-input--node--' + element.kind, statusOf(element.id) ? 'is-' + statusOf(element.id) : null, { 'is-picked': picked }]">
+                            <div v-for="decorator in element.node.decorators || []"
+                                 :key="decorator.id"
+                                 class="behavior-tree-input--decorator"
+                                 :class="statusOf(decorator.id) ? 'is-' + statusOf(decorator.id) : null">
+                                <span class="behavior-tree-input--icon" aria-hidden="true" v-html="renderIcon('ph:bold/funnel')"></span>
+                                <span v-if="decorator.invert" class="behavior-tree-input--not">[[ t('not') ]]</span>
+                                [[ decorator.label || (leafTypes[decorator.type] ? leafTypes[decorator.type].label : decorator.type) ]]
+                            </div>
+                            <div class="behavior-tree-input--title">
+                                <span class="behavior-tree-input--icon" aria-hidden="true" v-html="renderIcon(iconOf(element.node))"></span>
+                                <span v-if="element.node.invert" class="behavior-tree-input--not">[[ t('not') ]]</span>
+                                <span class="behavior-tree-input--name">[[ titleOf(element.node) ]]</span>
+                            </div>
+                            <div v-if="summaryOf(element.node)" class="behavior-tree-input--summary">[[ summaryOf(element.node) ]]</div>
+                            <div v-if="traced[element.id] && traced[element.id].value !== undefined && traced[element.id].value !== null" class="behavior-tree-input--value">
+                                [[ t('read') ]] [[ traced[element.id].value ]]
+                            </div>
+                        </div>
+                    </template>
+                </stage>
+                {#- No tree yet: started from a composite or a condition. -#}
+                <div v-else class="behavior-tree-input--empty">
+                    <p class="text-secondary">[[ t('empty') ]]</p>
+                    <dynamic-field v-if="!readonly" :field="selectField('start', t('start'), typeChoices)" :model-value="starting" @update:model-value="start"></dynamic-field>
+                </div>
+            </div>
+
+            {#- The node picked, set beside the stage. -#}
+            <aside v-if="selected && !readonly" class="behavior-tree-input--inspector stack--vertical">
+                <div class="behavior-tree-input--heading">
+                    <span class="behavior-tree-input--icon" aria-hidden="true" v-html="renderIcon(iconOf(selected))"></span>
+                    <strong>[[ titleOf(selected) ]]</strong>
+                    <span class="text-secondary">[[ selected.id ]]</span>
+                </div>
+
+                <dynamic-field :field="textField('label', t('field.label'))" :model-value="selected.label || ''" @update:model-value="(value) => update({ label: value || undefined })"></dynamic-field>
+                <dynamic-field :field="switchField('invert', t('field.invert'))" :model-value="Boolean(selected.invert)" @update:model-value="(value) => update({ invert: value ? true : undefined })"></dynamic-field>
+
+                {#- What it is: a composite's kind, the tree a subtree reads, a leaf's settings. -#}
+                <dynamic-field v-if="kindOf(selected) === 'sequence' || kindOf(selected) === 'selector'"
+                               :field="selectField('type', t('field.composite'), [{ value: 'sequence', label: t('type.sequence') }, { value: 'selector', label: t('type.selector') }])"
+                               :model-value="selected.type"
+                               @update:model-value="(value) => update({ type: value })"></dynamic-field>
+                <dynamic-field v-else-if="kindOf(selected) === 'subtree'"
+                               :field="selectField('tree', t('field.tree'), (described.trees || []).map((tree) => ({ value: tree, label: tree })))"
+                               :model-value="settingText(selected.settings, 'tree')"
+                               @update:model-value="(value) => updateSetting('tree', value)"></dynamic-field>
+                <template v-else>
+                    <p v-if="leafTypes[selected.type] && leafTypes[selected.type].help" class="text-secondary">[[ leafTypes[selected.type].help ]]</p>
+                    <dynamic-field v-for="field in fieldsOf(selected.type)"
+                                   :key="field.name"
+                                   :field="field"
+                                   :model-value="fieldText(selected.settings, field)"
+                                   @update:model-value="(value) => updateSetting(field.name, value)"></dynamic-field>
+                </template>
+
+                {#- The conditions read before it: each its own settings. -#}
+                <div class="behavior-tree-input--section stack--vertical">
+                    <span class="form--label">[[ t('decorators') ]]</span>
+                    <div v-for="decorator in selected.decorators || []" :key="decorator.id" class="behavior-tree-input--decorator-set block block--compact stack--vertical">
+                        <div class="behavior-tree-input--heading">
+                            <span class="behavior-tree-input--icon" aria-hidden="true" v-html="renderIcon('ph:bold/funnel')"></span>
+                            <strong>[[ leafTypes[decorator.type] ? leafTypes[decorator.type].label : decorator.type ]]</strong>
+                            <ds-button icon-only shape="action" icon="ph:bold/trash" :label="t('action.remove_decorator')" @click="removeDecorator(decorator)"></ds-button>
+                        </div>
+                        <dynamic-field :field="switchField('invert', t('field.invert'))" :model-value="Boolean(decorator.invert)" @update:model-value="(value) => updateDecorator(decorator, { invert: value ? true : undefined })"></dynamic-field>
+                        <dynamic-field v-for="field in fieldsOf(decorator.type)"
+                                       :key="field.name"
+                                       :field="field"
+                                       :model-value="fieldText(decorator.settings, field)"
+                                       @update:model-value="(value) => updateDecoratorSetting(decorator, field.name, value)"></dynamic-field>
+                    </div>
+                    <dynamic-field :field="selectField('decorate', t('action.decorate'), leafGroups)" :model-value="decorating" @update:model-value="addDecorator"></dynamic-field>
+                </div>
+
+                {#- Where it stands, and what it holds. -#}
+                <div class="behavior-tree-input--section stack--vertical">
+                    <dynamic-field v-if="kindOf(selected) === 'sequence' || kindOf(selected) === 'selector'"
+                                   :field="selectField('add', t('action.add'), typeChoices)"
+                                   :model-value="adding"
+                                   @update:model-value="addChild"></dynamic-field>
+                    <div class="behavior-tree-input--actions">
+                        <ds-button v-if="selectedPlace.parent" icon-only shape="action" icon="ph:bold/arrow-up" :label="t('action.up')" @click="move(-1)"></ds-button>
+                        <ds-button v-if="selectedPlace.parent" icon-only shape="action" icon="ph:bold/arrow-down" :label="t('action.down')" @click="move(1)"></ds-button>
+                        <ds-button icon-only shape="action" icon="ph:bold/arrow-right" :label="t('action.wrap_sequence')" @click="wrap('sequence')"></ds-button>
+                        <ds-button icon-only shape="action" icon="ph:bold/question" :label="t('action.wrap_selector')" @click="wrap('selector')"></ds-button>
+                        <ds-button v-if="(kindOf(selected) === 'sequence' || kindOf(selected) === 'selector') && (selected.children || []).length === 1" icon-only shape="action" icon="ph:bold/arrows-in-line-horizontal" :label="t('action.unwrap')" @click="unwrap"></ds-button>
+                        <ds-button icon-only shape="action" icon="ph:bold/trash" :label="t('action.remove')" @click="remove"></ds-button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+        <p v-if="help" class="form--help">[[ help ]]</p>
+        <ul v-if="errors.length" class="form--errors">
+            <li v-for="error in errors" :key="error">[[ error ]]</li>
+        </ul>
+    </div>
+{%- endblock -%}

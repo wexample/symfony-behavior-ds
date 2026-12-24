@@ -1,0 +1,63 @@
+en:
+  label: Decision tree
+  failed: The tree's catalog could not be read.
+  loading: Reading the tree's catalog…
+  empty: No condition yet.
+  start: Start with
+  not: NOT
+  read: read
+  decorators: Conditions read first
+  group:
+    composites: Composites
+    leaves: Conditions
+  type:
+    sequence: Sequence — each in turn
+    selector: Selector — the first that succeeds
+    subtree: Shared tree
+  field:
+    label: Name
+    invert: Inverted
+    composite: Reads its children
+    tree: Tree read in its place
+  action:
+    add: Add under it
+    decorate: Add a condition read before it
+    remove_decorator: Remove this condition
+    up: Read it earlier
+    down: Read it later
+    wrap_sequence: Put it in a sequence
+    wrap_selector: Put it in a selector
+    unwrap: Take the composite away, keeping its child
+    remove: Remove it, with what it holds
+
+fr:
+  label: Arbre de décision
+  failed: Le catalogue de l'arbre n'a pas pu être lu.
+  loading: Lecture du catalogue de l'arbre…
+  empty: Aucune condition pour l'instant.
+  start: Commencer par
+  not: NON
+  read: lu
+  decorators: Conditions lues avant
+  group:
+    composites: Composites
+    leaves: Conditions
+  type:
+    sequence: Séquence — chacun à son tour
+    selector: Sélecteur — le premier qui réussit
+    subtree: Arbre partagé
+  field:
+    label: Nom
+    invert: Inversé
+    composite: Lit ses enfants
+    tree: Arbre lu à sa place
+  action:
+    add: Ajouter dessous
+    decorate: Ajouter une condition lue avant
+    remove_decorator: Retirer cette condition
+    up: Le lire plus tôt
+    down: Le lire plus tard
+    wrap_sequence: Le mettre dans une séquence
+    wrap_selector: Le mettre dans un sélecteur
+    unwrap: Retirer le composite, garder son enfant
+    remove: Le retirer, avec ce qu'il contient

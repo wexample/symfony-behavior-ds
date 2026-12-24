@@ -1,11 +1,36 @@
 {
   "name": "wexample/symfony-behavior-ds",
+  "description": "The interface of symfony-behavior: a tree of decision drawn on a stage and edited there, what a reading of it went through shown on it",
   "version": "1.0.1",
   "type": "library",
   "license": "MIT",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyBehaviorDs\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Wexample\\SymfonyBehaviorDs\\Tests\\": "tests/"
+    }
+  },
+  "authors": [
+    {
+      "name": "weeger",
+      "email": "romain.weeger@wexample.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.5",
+    "wexample/symfony-helpers": ">=20.1.0",
+    "wexample/symfony-loader": ">=39.0.0",
+    "wexample/symfony-design-system": ">=63.0.0",
+    "wexample/symfony-stage": ">=2.0.0",
+    "wexample/symfony-behavior": ">=1.0.1"
+  },
+  "extra": {
+    "install": {
+      "bundle_env": "all"
     }
   }
 }

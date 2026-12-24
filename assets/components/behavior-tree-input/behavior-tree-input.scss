@@ -1,0 +1,147 @@
+// A tree on its stage, and the node picked set beside it.
+@use '@wexample/symfony-stage/components/stage/stage';
+@use '@wexample/symfony-stage/components/stage-links/stage-links';
+@use '@wexample/symfony-design-system/components/button/button';
+@use '@wexample/symfony-design-system/css/shapes/block';
+@use '@wexample/symfony-design-system/css/shapes/stack';
+@use '@wexample/symfony-design-system/css/partials/text';
+
+// Its room read by what it holds: narrow — a side panel —, the node picked
+// set under the stage rather than beside it.
+.behavior-tree-input {
+  container-type: inline-size;
+}
+
+.behavior-tree-input--work {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 22rem;
+}
+
+.behavior-tree-input--board {
+  flex: 1;
+  min-width: 0;
+  height: 22rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-box);
+  overflow: hidden;
+
+  > .stage {
+    height: 100%;
+  }
+}
+
+.behavior-tree-input--empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+}
+
+.behavior-tree-input--inspector {
+  flex: 0 0 18rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+@container (max-width: 40rem) {
+  .behavior-tree-input--work {
+    flex-direction: column;
+  }
+
+  .behavior-tree-input--board {
+    height: 16rem;
+  }
+
+  .behavior-tree-input--inspector {
+    flex: none;
+    max-height: none;
+  }
+}
+
+// A node: a card, its kind told by its edge; all as wide, its columns even.
+.behavior-tree-input--node {
+  width: 11rem;
+  padding: var(--space-2);
+  font-size: var(--font-size-2);
+  border-inline-start: 3px solid var(--border-color);
+}
+
+.behavior-tree-input--node--sequence,
+.behavior-tree-input--node--selector,
+.behavior-tree-input--node--subtree {
+  border-inline-start-color: var(--info-9);
+}
+
+.behavior-tree-input--node.is-picked {
+  outline: 2px solid var(--accent-9);
+}
+
+// What a reading went through: each node by its answer.
+.behavior-tree-input--node.is-success,
+.behavior-tree-input--decorator.is-success {
+  border-color: var(--success-9);
+}
+
+.behavior-tree-input--node.is-failure,
+.behavior-tree-input--decorator.is-failure {
+  border-color: var(--error-9);
+}
+
+.behavior-tree-input--node.is-running {
+  border-color: var(--warning-9, var(--info-9));
+}
+
+.behavior-tree-input--title,
+.behavior-tree-input--heading,
+.behavior-tree-input--decorator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.behavior-tree-input--decorator {
+  margin-block-end: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-box);
+  color: var(--text-color-muted);
+  font-size: var(--font-size-1);
+}
+
+.behavior-tree-input--icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.behavior-tree-input--not {
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-strong);
+  color: var(--error-11);
+}
+
+.behavior-tree-input--name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.behavior-tree-input--summary,
+.behavior-tree-input--value {
+  color: var(--text-color-muted);
+  font-size: var(--font-size-1);
+  overflow-wrap: anywhere;
+}
+
+.behavior-tree-input--actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.behavior-tree-input--heading > strong {
+  flex: 1;
+  min-width: 0;
+}
